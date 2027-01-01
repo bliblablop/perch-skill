@@ -24,7 +24,7 @@ With `iphone-web-app`, say what is wrong or what you want:
 
 > Build me an interval timer for the gym. It has to work offline on my iPhone.
 
-It brings a small check, `scripts/iphone-check.js`. Run it in the open page at 375 px width and it lists the faults it finds. It only reads the page and sends nothing. The seven usual faults are also explained here: https://perchpreview.com/fix-web-app-iphone
+It brings a small check, `scripts/iphone-check.js`. Run it in the open page at 375 px width and it lists the faults it finds. It only reads the page and sends nothing. What the skill says about page height, zoom, the keyboard, the safe area and offline use was measured in Safari 26.5 on an iPhone simulator; the test is in `tests`. The seven usual faults are also explained here: https://perchpreview.com/fix-web-app-iphone
 
 With `perch-app`:
 

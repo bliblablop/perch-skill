@@ -14,5 +14,5 @@ if (asked.has("follow")) {
 const dvh = () => { const e = document.createElement("div"); e.style.cssText = "position:absolute;height:100dvh"; document.body.append(e); const h = e.offsetHeight; e.remove(); return h; };
 const state = () => ({ scale: +view.scale.toFixed(3), visibleHeight: Math.round(view.height), visibleBottom: Math.round(view.height + view.offsetTop), innerHeight, dvh: dvh(), barBottom: Math.round(bar.getBoundingClientRect().bottom) });
 const before = state();
-field.onfocus = () => setTimeout(() => fetch("/report", { method: "POST", body: JSON.stringify({ test: "focus" + location.search, before, after: state() }) }), 2000);
+field.onfocus = () => setTimeout(() => fetch("/report", { method: "POST", body: JSON.stringify({ test: "focus" + location.search, before, after: state() }) }), 5000);
 </script></body></html>

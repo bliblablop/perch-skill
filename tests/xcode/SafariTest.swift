@@ -18,7 +18,7 @@ final class SafariTest: XCTestCase {
             field.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.5)).tap()
             if safari.keyboards.firstMatch.waitForExistence(timeout: 6) { break }
         }
-        Thread.sleep(forTimeInterval: 4)
+        Thread.sleep(forTimeInterval: 7)
     }
 
     func picture(_ name: String) {
