@@ -28,29 +28,29 @@ final class SafariTest: XCTestCase {
         add(shot)
     }
 
-    func testAll() {
-        open("offline/?warmup", wait: 20)
-        picture("start")
+    func testOffline() {
+        open("facts.html?warmup", wait: 30)
+        open("offline/?first", wait: 45)
+        picture("offline")
+    }
+
+    func testPages() {
         open("facts.html", wait: 8)
         picture("facts")
         open("facts.html?cover")
-        for query in ["size=13", "size=16", "size=16&follow"] {
+        for query in ["size=13", "size=16", "size=16&follow", "size=16&widget"] {
             open("focus.html?" + query)
             tapField()
             picture("focus-" + query)
         }
         for page in ["before", "after"] {
-            open("seed.html?\(page).html")
+            open("seed.html?\(page).html", wait: 15)
             picture(page)
             tapField()
             picture(page + "-typing")
         }
         open("check.html?before.html", wait: 6)
         open("check.html?after.html", wait: 6)
-        open("offline/?first", wait: 6)
-        open("switch-off", wait: 2)
-        open("offline/?off", wait: 6)
-        picture("offline")
         XCUIDevice.shared.orientation = .landscapeLeft
         open("facts.html?landscape")
         open("facts.html?cover&landscape")

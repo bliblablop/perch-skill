@@ -38,7 +38,7 @@ button, a, label { touch-action: manipulation; }
 Why each of them matters:
 
 - **16 px in fields.** With smaller text Safari zooms in when the field is tapped and does not zoom out again. This is the most common complaint. Do not solve it with `user-scalable=no` or `maximum-scale=1`: that takes zooming away from people who need it.
-- **`viewport-fit=cover` and `env(safe-area-inset-…)` go together.** Without the first, the second is always 0. Every bar that is fixed to an edge needs its own inset, for example `padding-bottom: max(.75rem, env(safe-area-inset-bottom))`. If `body` has the inset already, do not add it again to normal content inside.
+- **`viewport-fit=cover` and `env(safe-area-inset-…)` go together.** Without the first, the left and right values stay 0, so in landscape the page cannot keep clear of the camera by itself. In Safari the bottom value is 0 in portrait while Safari's own bar is there. It counts in landscape and in an app on the Home Screen, so a missing inset is easy to overlook. Every bar that is fixed to an edge needs its own inset, for example `padding-bottom: max(.75rem, env(safe-area-inset-bottom))`. If `body` has the inset already, do not add it again to normal content inside.
 - **`dvh`, not `vh`.** `100vh` is as tall as the screen without Safari's bar, so the bottom of the page is hidden while the bar is there.
 - **44 px.** That is the size of a fingertip. A small icon can stay small, its button cannot. Checkboxes: make the whole label the target.
 - **Nothing wider than 320 px.** Look for fixed widths, `min-width`, long words, tables, and rows that do not wrap. Put a wide table in its own box with `overflow-x: auto`. Do not hide the fault with `overflow-x: hidden` on the page.

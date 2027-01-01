@@ -1,6 +1,21 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Offline</title></head><body><h1>version 1</h1><script>
-navigator.serviceWorker.register("sw.js").then(() => navigator.serviceWorker.ready).then(() => setTimeout(async () => {
-  const server = await fetch("/offline-page-server-check").then(() => "on", () => "off");
-  fetch("/report", { method: "POST", body: JSON.stringify({ test: "offline" + location.search, server, controlled: !!navigator.serviceWorker.controller, shown: document.querySelector("h1").textContent }) });
-}, 1500));
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Offline</title></head><body style="font:2rem system-ui;padding:4rem 2rem"><h1>It works</h1><p id="note"></p><script>
+// ?first saves the page, switches the server off and opens the page again as ?off. Nothing but the saved copy can answer then.
+const report = (facts) => fetch("/report", { method: "POST", body: JSON.stringify({ test: "offline" + location.search, ...facts }) });
+(async () => {
+  try {
+    await navigator.serviceWorker.register("sw.js");
+    await navigator.serviceWorker.ready;
+    await new Promise((go) => setTimeout(go, 2000));
+    const saved = (await (await caches.open("app-v1")).keys()).length;
+    if (location.search === "?first") {
+      await report({ saved });
+      await fetch("/switch-off?" + Date.now());
+      location.href = "./?off";
+    } else {
+      const server = await fetch("sw.js?" + Date.now(), { cache: "no-store" }).then(() => "on", () => "off");
+      note.textContent = "The server is " + server + ".";
+      await report({ saved, server, controlled: !!navigator.serviceWorker.controller });
+    }
+  } catch (error) { report({ error: String(error) }); }
+})();
 </script></body></html>

@@ -38,7 +38,7 @@
   if (/\b100vh\b/.test(text) && !/\b100dvh\b/.test(text)) report("100vh: the bottom is hidden behind Safari's bar, use 100dvh", ["CSS"]);
   const fixed = all.filter((e) => /fixed|sticky/.test(style(e).position) && visible(e) && style(e).bottom !== "auto" && e.getBoundingClientRect().width > width * 0.8);
   if (fixed.length && !text.includes("safe-area-inset-bottom")) report("Bar at the bottom without env(safe-area-inset-bottom)", fixed);
-  if (text.includes("safe-area-inset") && !viewport.includes("viewport-fit=cover")) report("safe-area-inset has no effect without viewport-fit=cover in the viewport tag", ["head"]);
+  if (text.includes("safe-area-inset") && !viewport.includes("viewport-fit=cover")) report("The left and right safe-area-inset stay 0 without viewport-fit=cover in the viewport tag", ["head"]);
   if (!/dark/.test(document.querySelector('meta[name="color-scheme"]')?.content ?? "") && !/prefers-color-scheme:\s*dark|color-scheme:[^;]*dark/.test(text)) report("No dark mode (fine if the app has one fixed look)", ["CSS"]);
   const hidden = (e) => { const s = style(e); return s.visibility === "hidden" || s.opacity === "0" || s.display === "none"; };
   const onHover = css.filter((rule) => !rule.startsWith("@") && /:hover[^{]*\{[^}]*(visibility|opacity|display):/.test(rule))

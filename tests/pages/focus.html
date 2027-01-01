@@ -2,6 +2,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>body{margin:0;padding:80px 16px;font:16px system-ui;min-height:100dvh;box-sizing:border-box}input{width:220px;padding:8px}.bar{position:fixed;left:0;right:0;bottom:0;height:60px;background:#ea580c;color:#fff;display:flex;align-items:center;justify-content:center}</style>
 </head><body><label>Field <input id="field" aria-label="Field"></label><div class="bar">Bar at the bottom</div><script>
+if (location.search.includes("widget")) document.querySelector("meta[name=viewport]").content += ", interactive-widget=resizes-content";
 const asked = new URLSearchParams(location.search), view = visualViewport, bar = document.querySelector(".bar");
 field.style.fontSize = asked.get("size") + "px";
 if (asked.has("follow")) {

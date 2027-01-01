@@ -13,7 +13,7 @@ os.chdir(here / "pages")
 class Handler(http.server.SimpleHTTPRequestHandler):
     def do_GET(self):
         global off
-        if self.path == "/switch-off":
+        if self.path.startswith("/switch-off"):
             off = True
         if off and self.path.startswith("/offline"):
             self.close_connection = True
@@ -22,7 +22,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             return self.answer(worker.encode(), "text/javascript")
         if self.path == "/iphone-check.js":
             return self.answer((here.parent / "skills/iphone-web-app/scripts/iphone-check.js").read_bytes(), "text/javascript")
-        if self.path in ("/switch-off", "/offline-page-server-check"):
+        if self.path.startswith("/switch-off"):
             return self.answer(b"ok", "text/plain")
         super().do_GET()
 
