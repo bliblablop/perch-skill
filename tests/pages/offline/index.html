@@ -1,0 +1,6 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Offline</title></head><body><h1>version 1</h1><script>
+navigator.serviceWorker.register("sw.js").then(() => navigator.serviceWorker.ready).then(() => setTimeout(async () => {
+  const server = await fetch("/offline-page-server-check").then(() => "on", () => "off");
+  fetch("/report", { method: "POST", body: JSON.stringify({ test: "offline" + location.search, server, controlled: !!navigator.serviceWorker.controller, shown: document.querySelector("h1").textContent }) });
+}, 1500));
+</script></body></html>

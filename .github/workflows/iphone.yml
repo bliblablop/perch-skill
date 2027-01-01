@@ -1,0 +1,39 @@
+name: Check in iPhone Safari
+# Opens the pages in tests/pages in Safari on an iPhone simulator and measures what the skill claims.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["tests/**", ".github/workflows/iphone.yml"]
+permissions: { contents: read }
+jobs:
+  safari:
+    runs-on: macos-26
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start an iPhone
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c "
+          import json, sys
+          found = [(r, d['name'], d['udid']) for r, l in json.load(sys.stdin)['devices'].items() if 'iOS' in r for d in l if d['name'].startswith('iPhone') and d['name'].split()[1].isdigit()]
+          key = lambda f: ([int(n) for n in f[0].split('iOS-')[1].split('-')], int(f[1].split()[1]))
+          best = max(found, key=key); print(best[2]); print(best, file=sys.stderr)")
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
+          xcrun simctl bootstatus "$UDID" -b
+      - name: Measure
+        run: |
+          mkdir -p out && touch out/results.jsonl
+          python3 tests/server.py out/results.jsonl 2> out/server.log &
+          HOMEBREW_NO_AUTO_UPDATE=1 brew install -q xcodegen
+          cd tests/xcode && xcodegen generate -q
+          xcodebuild test -project SafariTest.xcodeproj -scheme SafariTest -destination "id=$UDID" -resultBundlePath ../../out/run.xcresult 2>&1 | grep -E "error:|Test Case|\*\*" || true
+          cd ../../out
+          xcrun xcresulttool export attachments --path run.xcresult --output-path pictures || true
+          rm -rf run.xcresult
+          cat results.jsonl
+          test -s results.jsonl
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: iphone, path: out }

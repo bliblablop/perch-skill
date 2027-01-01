@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>Trip expenses</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;font-family:Inter,sans-serif;background:#fff7ed;color:#431407;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+header{background:#ea580c;color:#fff;padding:12px max(20px,env(safe-area-inset-right)) 12px max(20px,env(safe-area-inset-left));padding-top:max(12px,env(safe-area-inset-top));display:flex;justify-content:space-between;align-items:center;gap:12px}
+header h1{font-size:20px;margin:0}
+main{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:20px max(20px,env(safe-area-inset-right)) 20px max(20px,env(safe-area-inset-left))}
+.form{display:flex;flex-wrap:wrap;gap:8px;max-width:500px}
+.form input,.form select{min-width:0;min-height:44px;padding:6px;font-size:16px;color:#431407;background:#fff;border:1px solid #fdba74;border-radius:6px}
+#what{flex:1 1 120px}
+#amount{width:90px}
+#day{-webkit-appearance:none;appearance:none;width:150px;text-align:left}
+#day::-webkit-date-and-time-value{text-align:left}
+.form [aria-invalid="true"]{border-color:#b91c1c;border-width:2px}
+@media (max-width:480px){
+  .form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  #what,#amount,#who,#day{width:100%}
+}
+.msg{margin:8px 0 0;color:#b91c1c;font-size:14px}
+.msg:empty{display:none}
+.scroll{overflow-x:auto;margin-top:20px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:8px;text-align:left;border-bottom:1px solid #fed7aa;white-space:nowrap}
+td.what{white-space:normal;overflow-wrap:anywhere;min-width:5em}
+.short{display:none}
+@media (max-width:430px){
+  td,th{padding:8px 4px}
+  .long{display:none}
+  .short{display:inline}
+}
+button{font-family:inherit;min-height:44px;min-width:44px;cursor:pointer;touch-action:manipulation}
+button:active{opacity:.6}
+.del{border:0;background:none;color:#b91c1c;font-size:12px;padding:0 4px}
+.backup{display:flex;gap:16px;margin-top:12px}
+.backup button{border:0;background:none;color:#9a3412;font-size:14px;text-decoration:underline;padding:0}
+.bar{background:#fff;border-top:1px solid #fdba74;padding:10px max(20px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));display:flex;justify-content:space-between;align-items:center;gap:12px}
+.bar button{background:#ea580c;color:#fff;border:0;border-radius:6px;padding:6px 16px;font-size:14px;white-space:nowrap}
+</style>
+</head>
+<body>
+<header><h1>Trip expenses</h1><span id="count"></span></header>
+<main>
+<form class="form" id="form" novalidate>
+<input id="what" placeholder="What" aria-label="What" autocomplete="off" enterkeyhint="done">
+<input id="amount" placeholder="Amount" aria-label="Amount" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done">
+<select id="who" aria-label="Who paid"><option>Ana</option><option>Ben</option><option>Chris</option></select>
+<input id="day" type="date" aria-label="Date">
+<button type="submit" hidden>Add</button>
+</form>
+<p class="msg" id="msg" role="alert"></p>
+<div class="scroll"><table><thead><tr><th>Date</th><th>What</th><th>Who</th><th>Amount</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="backup">
+<button type="button" id="save">Back up</button>
+<button type="button" id="restore">Restore</button>
+<input type="file" id="file" accept="application/json,.json" hidden>
+</div>
+</main>
+<div class="bar"><strong id="total"></strong><button type="submit" form="form">Add expense</button></div>
+<script>
+const KEY='exp';
+const $=id=>document.getElementById(id);
+const say=text=>{$('msg').textContent=text};
+const today=()=>new Date().toLocaleDateString('sv-SE');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const valid=list=>Array.isArray(list)&&list.every(e=>e&&typeof e.what==='string'&&typeof e.who==='string'&&typeof e.day==='string'&&Number.isFinite(e.amount));
+
+let items=[];
+function load(){
+  let raw=null;
+  try{
+    raw=localStorage.getItem(KEY);
+    const list=JSON.parse(raw||'[]');
+    if(!valid(list))throw new Error('bad data');
+    items=list;
+  }catch(err){
+    // keep a copy of anything unreadable so the next save does not destroy it
+    try{if(raw)localStorage.setItem(KEY+'-unreadable',raw)}catch(e){}
+    say('Saved entries could not be read on this device.');
+  }
+}
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(items))}
+  catch(err){say('This phone could not save the change. Tap "Back up" so you do not lose it.')}
+}
+
+function add(){
+  const what=$('what').value.trim(), text=$('amount').value.replace(/\s/g,'');
+  $('what').removeAttribute('aria-invalid');$('amount').removeAttribute('aria-invalid');
+  if(!what){$('what').setAttribute('aria-invalid','true');say('Enter what it was.');return}
+  if(!/^-?(\d+([.,]\d{0,2})?|[.,]\d{1,2})$/.test(text)){$('amount').setAttribute('aria-invalid','true');say('Enter the amount like 12.50 or 12,50, without thousands separators.');return}
+  say('');
+  items.push({what,amount:Number(text.replace(',','.')),who:$('who').value,day:$('day').value||today()});
+  save();
+  $('what').value='';$('amount').value='';
+  if(document.activeElement)document.activeElement.blur();
+  draw();
+}
+function del(i){
+  const e=items[i];
+  if(!confirm('Delete "'+e.what+'" ('+e.amount.toFixed(2)+' €)?'))return;
+  items.splice(i,1);save();draw();
+}
+function date(day){
+  const [y,m,d]=day.split('-').map(Number), date=new Date(y,m-1,d);
+  return `<span class="long">${date.toLocaleDateString()}</span><span class="short">${date.toLocaleDateString(undefined,{day:'numeric',month:'numeric'})}</span>`;
+}
+function draw(){
+  $('rows').innerHTML=items.map((e,i)=>`<tr><td>${date(e.day)}</td><td class="what">${esc(e.what)}</td><td>${esc(e.who)}</td><td>${e.amount.toFixed(2)}</td><td><button type="button" class="del" data-i="${i}" aria-label="delete ${esc(e.what)}">delete</button></td></tr>`).join('');
+  $('total').textContent='Total: '+items.reduce((s,e)=>s+e.amount,0).toFixed(2)+' €';
+  $('count').textContent=items.length+' items';
+}
+
+async function backUp(){
+  const name='trip-expenses-'+today()+'.json';
+  const blob=new Blob([JSON.stringify(items)],{type:'application/json'});
+  const file=new File([blob],name,{type:blob.type});
+  if(matchMedia('(pointer: coarse)').matches&&navigator.canShare&&navigator.canShare({files:[file]})){
+    try{await navigator.share({files:[file]});return}
+    catch(err){if(err.name==='AbortError')return}
+  }
+  const url=URL.createObjectURL(blob);
+  Object.assign(document.createElement('a'),{href:url,download:name}).click();
+  setTimeout(()=>URL.revokeObjectURL(url),10000);
+}
+async function restore(){
+  const file=$('file').files[0];
+  if(!file)return;
+  try{
+    const list=JSON.parse(await file.text());
+    if(!valid(list))throw new Error('bad file');
+    if(items.length&&!confirm('Replace the '+items.length+' entries here with the '+list.length+' in the backup?'))return;
+    items=list;say('');save();draw();
+  }catch(err){say('That file is not a backup from this page.')}
+  finally{$('file').value=''}
+}
+
+$('form').addEventListener('submit',e=>{e.preventDefault();add()});
+$('rows').addEventListener('click',e=>{const b=e.target.closest('.del');if(b)del(Number(b.dataset.i))});
+$('save').addEventListener('click',backUp);
+$('restore').addEventListener('click',()=>$('file').click());
+$('file').addEventListener('change',restore);
+
+// the date field starts on today, and moves on if the page stays open overnight
+let autoDay=$('day').value=today();
+document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden&&$('day').value===autoDay)autoDay=$('day').value=today();
+});
+
+load();
+draw();
+</script>
+</body>
+</html>
