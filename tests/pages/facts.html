@@ -7,7 +7,7 @@ setTimeout(async () => {
   const facts = {
     test: "facts" + location.search, agent: navigator.userAgent, zone: Intl.DateTimeFormat().resolvedOptions().timeZone,
     vh100: px("100vh"), dvh100: px("100dvh"), svh100: px("100svh"), innerHeight, screenHeight: screen.height,
-    insetTop: px("env(safe-area-inset-top)"), insetBottom: px("env(safe-area-inset-bottom)"),
+    insetTop: px("env(safe-area-inset-top)"), insetBottom: px("env(safe-area-inset-bottom)"), insetLeft: px("env(safe-area-inset-left)"),
     dateWithSpace: dateOf("2026-03-02 17:00"), dateOnly: dateOf("2026-03-02"), svSE: new Date(2026, 2, 2).toLocaleDateString("sv-SE"),
     vibrate: "vibrate" in navigator, bluetooth: "bluetooth" in navigator, nfc: "NDEFReader" in window, installPrompt: "onbeforeinstallprompt" in window, backgroundSync: "SyncManager" in window,
     audioSession: "audioSession" in navigator, wakeLock: "wakeLock" in navigator, share: "share" in navigator, clipboard: "clipboard" in navigator, serviceWorker: "serviceWorker" in navigator, notification: "Notification" in window,

@@ -1,5 +1,5 @@
 """Serves the test pages and writes down what they report. After GET /switch-off the pages in /offline/ get no answer any more.
-offline/sw.js is taken out of the skill's own text, so the test always runs the code that people get."""
+offline/sw.js and iphone-check.js are taken out of the skill's own text, so the test always runs what people get."""
 import http.server, json, os, pathlib, re, sys
 
 here = pathlib.Path(__file__).parent
@@ -20,6 +20,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             return
         if self.path == "/offline/sw.js":
             return self.answer(worker.encode(), "text/javascript")
+        if self.path == "/iphone-check.js":
+            return self.answer((here.parent / "skills/iphone-web-app/scripts/iphone-check.js").read_bytes(), "text/javascript")
         if self.path in ("/switch-off", "/offline-page-server-check"):
             return self.answer(b"ok", "text/plain")
         super().do_GET()

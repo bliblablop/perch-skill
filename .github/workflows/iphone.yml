@@ -5,7 +5,7 @@ on:
   push:
     branches: [main]
     paths: ["tests/**", ".github/workflows/iphone.yml"]
-permissions: { contents: read }
+permissions: { contents: write } # for the branch iphone-results
 jobs:
   safari:
     runs-on: macos-26
@@ -28,12 +28,28 @@ jobs:
           python3 tests/server.py out/results.jsonl 2> out/server.log &
           HOMEBREW_NO_AUTO_UPDATE=1 brew install -q xcodegen
           cd tests/xcode && xcodegen generate -q
-          xcodebuild test -project SafariTest.xcodeproj -scheme SafariTest -destination "id=$UDID" -resultBundlePath ../../out/run.xcresult 2>&1 | grep -E "error:|Test Case|\*\*" || true
+          xcodebuild test -project SafariTest.xcodeproj -scheme SafariTest -destination "id=$UDID" -resultBundlePath ../../out/run.xcresult 2>&1 | tee ../../out/xcodebuild.log | grep -E "error:|Test Case|\*\*" || true
           cd ../../out
           xcrun xcresulttool export attachments --path run.xcresult --output-path pictures || true
           rm -rf run.xcresult
           cat results.jsonl
-          test -s results.jsonl
+          grep -q "TEST SUCCEEDED" xcodebuild.log
+      - name: Keep the newest results in the branch iphone-results
+        if: always()
+        run: |
+          mkdir show && cd show
+          cp ../out/results.jsonl .
+          python3 - <<'PY'
+          import json, shutil
+          for test in json.load(open("../out/pictures/manifest.json")):
+              for a in test["attachments"]:
+                  name = a["suggestedHumanReadableName"]
+                  if name.endswith(".png"):
+                      shutil.copy("../out/pictures/" + a["exportedFileName"], name.split("_0_")[0].replace("=", "-").replace("&", "-") + ".png")
+          PY
+          git init -q -b iphone-results && git add -A
+          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -q -m "Results of run $GITHUB_RUN_NUMBER"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" iphone-results
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: iphone, path: out }
